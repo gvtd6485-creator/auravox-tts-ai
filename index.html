@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AuraVox AI — Neural TTS &amp; Acoustic Studio by Md Arman</title>
+<meta name="description" content="AuraVox AI by Md Arman — An interactive Neural Text-to-Speech & Acoustic Glass-Box Studio featuring searchable browser neural voices, multi-speaker dialogue scripts, 6 emotion presets, Studio FX, ARPAbet/IPA G2P, 80-band Mel-spectrogram, and WAV/SRT/JSON export.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23070913'/><path d='M22 54v-8M36 66V34M50 78V22M64 66V34M78 56V44' stroke='%232dd4bf' stroke-width='8' stroke-linecap='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="aurora-bg" aria-hidden="true">
+  <div class="aurora-ribbon"></div>
+  <div class="aurora-orb orb-1"></div>
+  <div class="aurora-orb orb-2"></div>
+</div>
+<div class="noise-layer" aria-hidden="true"></div>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a href="#top" class="brand">
+      <span class="wave-logo" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+      </span>
+      <div>
+        <h1 class="brand-title"><span class="syne-brand">AuraVox</span> <span class="grad-text">AI</span></h1>
+        <p class="brand-sub">Neural TTS &amp; Acoustic Glass-Box Studio</p>
+      </div>
+    </a>
+
+    <nav class="top-nav" aria-label="Pipeline sections">
+      <a href="#studio">Studio</a>
+      <a href="#stage-1">Normalize</a>
+      <a href="#stage-2">G2P</a>
+      <a href="#stage-3">Prosody</a>
+      <a href="#stage-4">Spectrogram</a>
+      <a href="#stage-5">Vocoder</a>
+    </nav>
+
+    <div class="topbar-right">
+      <span class="student-badge" title="Student Portfolio Build">
+        <span class="badge-dot"></span>
+        <span>Md Arman</span>
+        <code class="mono">URN: e26b07f0776</code>
+      </span>
+      <button type="button" class="icon-btn" id="historyToggleBtn" title="Session History" aria-label="Toggle generation history">
+        🕒 <span class="hide-sm">History</span> <span class="count-pill" id="historyCount">0</span>
+      </button>
+      <button type="button" class="icon-btn" id="themeToggleBtn" title="Toggle Dark / Light Theme" aria-label="Toggle theme">
+        🌗
+      </button>
+      <a href="https://portfolio-nu-taupe-7pjzzq1wqr.vercel.app" target="_blank" rel="noopener noreferrer" class="portfolio-pill">Portfolio ↗</a>
+    </div>
+  </div>
+</header>
+
+<main id="top" class="container">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-kicker">Text-to-Speech AI Studio • Dual Synthesis + 5-Stage Glass-Box Inspector</div>
+    <h2 class="hero-heading">
+      Type anything. Shape the emotion.<br>
+      <span class="grad-text">Hear &amp; inspect every millisecond of speech.</span>
+    </h2>
+    <p class="hero-desc">
+      Built beyond basic TTS boxes: combine searchable <strong>Browser Neural Voices</strong> with a custom multi-timbre <strong>Studio Formant &amp; FX Vocoder</strong>, multi-speaker dialogue scripting, ARPAbet/IPA phonetics, live pitch contours, interactive 80-band Mel-spectrograms, and one-click WAV, SRT &amp; JSON exports.
+    </p>
+  </section>
+
+  <!-- STUDIO WORKSPACE -->
+  <section class="card studio-card" id="studio">
+    <div class="studio-top">
+      <div class="studio-title-group">
+        <span class="section-label">Speech Script &amp; Synthesis Studio</span>
+        <div class="mode-pills" role="tablist" aria-label="Script mode">
+          <button type="button" class="mode-pill active" id="modeSingleBtn" role="tab" aria-selected="true">Single Voice</button>
+          <button type="button" class="mode-pill" id="modeDialogueBtn" role="tab" aria-selected="false">Multi-Speaker Dialogue</button>
+          <button type="button" class="mode-pill" id="dictOpenBtn">Custom Lexicon (<span id="dictCount">0</span>)</button>
+        </div>
+      </div>
+      <div class="live-stats mono" id="liveStats">0 chars • 0 words • 0 phonemes • ~0.0 s</div>
+    </div>
+
+    <!-- Script Input -->
+    <div class="editor-wrap">
+      <textarea id="scriptInput" maxlength="3000" spellcheck="true" aria-label="Text to synthesize" placeholder="Type up to 3,000 characters... Try inline tags like [pause 400ms], *emphasis*, URLs, currencies ($5.50, ₹1,250), dates (2026), or [Speaker A]: / [Speaker B]: in dialogue mode.">Hello! My name is Md Arman, studying AI & ML at NST Pune (2026). On 29th Nov, Dr. Rao paid $5.50 and ₹1,250 for 3 neural TTS books at 10:30 AM! [pause 350ms] Visit github.com/gvtd6485-creator to explore.</textarea>
+      <div class="editor-hints">
+        <span>Tags: <code>[pause 400ms]</code> • <code>*emphasis*</code> • <code>[Speaker A]:</code> / <code>[Speaker B]:</code></span>
+        <span id="charLimitText" class="mono">0 / 3000</span>
+      </div>
+    </div>
+
+    <!-- Preset Chips -->
+    <div class="presets-bar">
+      <span class="presets-lbl">Presets:</span>
+      <div class="preset-chips" id="presetChips">
+        <button type="button" class="chip active" data-preset="intro">👋 Intro</button>
+        <button type="button" class="chip" data-preset="dialogue">🎭 Dialogue A/B</button>
+        <button type="button" class="chip" data-preset="neural">🤖 Neural TTS</button>
+        <button type="button" class="chip" data-preset="news">📰 Newscast</button>
+        <button type="button" class="chip" data-preset="question">❓ Question vs Exclaim</button>
+        <button type="button" class="chip" data-preset="numbers">🔢 Dates &amp; Currency</button>
+        <button type="button" class="chip" data-preset="story">🌌 Storytelling</button>
+        <button type="button" class="chip" data-preset="twister">🌀 Articulation</button>
+      </div>
+    </div>
+
+    <!-- Controls Grid: Voice Explorer + Emotion & Studio FX -->
+    <div class="controls-grid">
+      <!-- Left: Searchable Neural Voice Explorer + Speaker B -->
+      <div class="control-panel">
+        <div class="panel-head">
+          <span class="panel-title">🎙️ Engine A · Searchable Neural Voice Explorer</span>
+          <div class="voice-filters" id="voiceFilterGroup">
+            <button type="button" class="mini-filter active" data-vfilter="all">All</button>
+            <button type="button" class="mini-filter" data-vfilter="en">English</button>
+            <button type="button" class="mini-filter" data-vfilter="in">India / HI</button>
+            <button type="button" class="mini-filter" data-vfilter="online">Online Neural</button>
+          </div>
+        </div>
+
+        <div class="voice-search-row">
+          <input type="search" id="voiceSearchInput" class="text-input" placeholder="Filter 200+ voices by name, accent (en-GB, en-IN, hi-IN)..." aria-label="Search browser voices">
+          <button type="button" class="btn btn-ghost btn-sm" id="previewVoiceBtn" title="Speak short sample with selected voice">🔊 Preview</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="abCompareBtn" title="Compare Voice A vs Voice B">⇄ A/B</button>
+        </div>
+
+        <div class="voice-select-grid">
+          <div>
+            <label class="field-label" for="voiceSelectA">Primary Voice (Speaker A) <span id="voiceCountBadge" class="mono muted-tag"></span></label>
+            <select id="voiceSelectA" class="select-input"></select>
+          </div>
+          <div id="speakerBWrap" class="hidden">
+            <label class="field-label" for="voiceSelectB">Secondary Voice (Speaker B)</label>
+            <select id="voiceSelectB" class="select-input"></select>
+          </div>
+        </div>
+
+        <div class="sliders-row">
+          <label class="slider-box">
+            <span>Speed <strong class="mono" id="rateVal">1.0×</strong></span>
+            <input type="range" id="rateSlider" min="0.5" max="2.0" step="0.05" value="1.0">
+          </label>
+          <label class="slider-box">
+            <span>Pitch <strong class="mono" id="pitchVal">1.0</strong></span>
+            <input type="range" id="pitchSlider" min="0.5" max="2.0" step="0.05" value="1.0">
+          </label>
+          <label class="slider-box">
+            <span>Volume <strong class="mono" id="volVal">100%</strong></span>
+            <input type="range" id="volSlider" min="0" max="1" step="0.05" value="1.0">
+          </label>
+        </div>
+      </div>
+
+      <!-- Right: Emotion, Vocoder Timbre & Audio FX Rack -->
+      <div class="control-panel">
+        <div class="panel-head">
+          <span class="panel-title">🎛️ Engine B · Emotion, Timbre &amp; Studio FX</span>
+          <span class="mono muted-tag">22.05 kHz DSP + Reverb</span>
+        </div>
+
+        <div class="emotion-row" id="emotionGroup" aria-label="Emotion delivery preset">
+          <button type="button" class="chip active" data-emotion="neutral">Neutral</button>
+          <button type="button" class="chip" data-emotion="cheerful">Cheerful</button>
+          <button type="button" class="chip" data-emotion="calm">Calm</button>
+          <button type="button" class="chip" data-emotion="dramatic">Dramatic</button>
+          <button type="button" class="chip" data-emotion="newscast">Newscast</button>
+          <button type="button" class="chip" data-emotion="whisper">Whisper</button>
+        </div>
+
+        <div class="timbre-row">
+          <label class="field-label" for="timbreSelect">Studio Vocoder Timbre</label>
+          <select id="timbreSelect" class="select-input">
+            <option value="warm-baritone">Warm Studio Baritone (Natural Male F0)</option>
+            <option value="studio-alto" selected>Studio Alto (Balanced Clear F0)</option>
+            <option value="bright-soprano">Bright Soprano (Expressive High F0)</option>
+            <option value="cyber-vocoder">Cyber Formant (Crisp AI Synth)</option>
+            <option value="airy-whisper">Airy Whisper (Breathy Aspirated)</option>
+          </select>
+        </div>
+
+        <div class="sliders-row">
+          <label class="slider-box">
+            <span>Warmth <strong class="mono" id="warmthVal">35%</strong></span>
+            <input type="range" id="warmthSlider" min="0" max="100" step="5" value="35">
+          </label>
+          <label class="slider-box">
+            <span>Reverb <strong class="mono" id="reverbVal">22%</strong></span>
+            <input type="range" id="reverbSlider" min="0" max="100" step="5" value="22">
+          </label>
+          <label class="slider-box">
+            <span>Vibrato <strong class="mono" id="vibratoVal">18%</strong></span>
+            <input type="range" id="vibratoSlider" min="0" max="100" step="5" value="18">
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Bar -->
+    <div class="action-bar">
+      <div class="action-group">
+        <span class="group-tag">Engine A · Browser Neural</span>
+        <button type="button" class="btn btn-primary" id="speakBtn">▶ Speak Neural</button>
+        <button type="button" class="btn btn-ghost" id="pauseSpeechBtn">❚❚ Pause</button>
+        <button type="button" class="btn btn-ghost" id="stopSpeechBtn">■ Stop</button>
+      </div>
+
+      <div class="action-group">
+        <span class="group-tag">Engine B · AuraVox DSP</span>
+        <button type="button" class="btn btn-accent" id="playVocoderBtn">▶ Play Studio DSP</button>
+        <button type="button" class="btn btn-ghost" id="pauseVocoderBtn">❚❚ Pause</button>
+        <button type="button" class="btn btn-ghost" id="loopVocoderBtn" aria-pressed="false">↻ Loop</button>
+      </div>
+
+      <div class="action-group">
+        <span class="group-tag">Exports</span>
+        <button type="button" class="btn btn-ghost" id="downloadWavBtn">⬇ WAV</button>
+        <button type="button" class="btn btn-ghost" id="downloadSrtBtn">⬇ SRT</button>
+        <button type="button" class="btn btn-ghost" id="downloadJsonBtn">⬇ JSON</button>
+      </div>
+    </div>
+
+    <!-- Live Word-Synced Reader -->
+    <div class="reader-box" id="readerBox" aria-live="polite"></div>
+  </section>
+
+  <!-- PIPELINE NAVIGATOR -->
+  <nav class="pipeline-nav" aria-label="5-stage TTS pipeline">
+    <a href="#stage-1" class="pipe-step"><span>01</span> Text Normalization</a>
+    <a href="#stage-2" class="pipe-step"><span>02</span> Grapheme → Phoneme</a>
+    <a href="#stage-3" class="pipe-step"><span>03</span> Prosody &amp; F0</a>
+    <a href="#stage-4" class="pipe-step"><span>04</span> Mel-Spectrogram</a>
+    <a href="#stage-5" class="pipe-step"><span>05</span> Waveform &amp; Audio</a>
+  </nav>
+
+  <!-- STAGE 01: TEXT NORMALIZATION -->
+  <section class="card stage-card" id="stage-1">
+    <div class="stage-head">
+      <div>
+        <span class="stage-kicker">Stage 01 • Front-End NLP</span>
+        <h3>Text Normalization &amp; Token Expansion</h3>
+      </div>
+      <span class="mono stage-badge" id="normBadge">0 rules applied</span>
+    </div>
+    <div class="norm-grid">
+      <div class="norm-pane">
+        <div class="pane-label">Raw Input</div>
+        <div class="pane-content" id="normRaw"></div>
+      </div>
+      <div class="norm-pane">
+        <div class="pane-label">Normalized (Spoken Form)</div>
+        <div class="pane-content" id="normSpoken"></div>
+      </div>
+    </div>
+    <div class="rules-wrap" id="normRules"></div>
+  </section>
+
+  <!-- STAGE 02: GRAPHEME TO PHONEME -->
+  <section class="card stage-card" id="stage-2">
+    <div class="stage-head">
+      <div>
+        <span class="stage-kicker">Stage 02 • Phonetic Transcription</span>
+        <h3>Grapheme → Phoneme (G2P)</h3>
+      </div>
+      <div class="g2p-controls">
+        <div class="mode-pills">
+          <button type="button" class="mode-pill active" id="notationArpaBtn">ARPAbet</button>
+          <button type="button" class="mode-pill" id="notationIpaBtn">IPA</button>
+        </div>
+      </div>
+    </div>
+    <div class="phoneme-legend">
+      <span class="leg-item"><i class="dot c-vowel"></i>Vowel</span>
+      <span class="leg-item"><i class="dot c-diphthong"></i>Diphthong</span>
+      <span class="leg-item"><i class="dot c-stop"></i>Stop</span>
+      <span class="leg-item"><i class="dot c-fricative"></i>Fricative</span>
+      <span class="leg-item"><i class="dot c-affricate"></i>Affricate</span>
+      <span class="leg-item"><i class="dot c-nasal"></i>Nasal</span>
+      <span class="leg-item"><i class="dot c-liquid"></i>Liquid/Glide</span>
+      <span class="leg-src">★ Lexicon • ⚙ LTS Rules • 📘 Custom</span>
+    </div>
+    <div class="g2p-grid" id="g2pGrid"></div>
+  </section>
+
+  <!-- STAGE 03: PROSODY -->
+  <section class="card stage-card" id="stage-3">
+    <div class="stage-head">
+      <div>
+        <span class="stage-kicker">Stage 03 • Acoustic Planning</span>
+        <h3>Prosody: Pitch Contour (F0) &amp; Phoneme Duration</h3>
+      </div>
+      <span class="mono stage-badge" id="prosodyBadge">F0 Range: 110–190 Hz</span>
+    </div>
+    <div class="canvas-panel">
+      <div class="canvas-label">Fundamental Frequency Contour F0 (Hz)</div>
+      <canvas id="pitchCanvas" height="170"></canvas>
+    </div>
+    <div class="duration-panel">
+      <div class="canvas-label">Phoneme Duration Timeline (ms)</div>
+      <div class="duration-track" id="durationTrack"></div>
+    </div>
+  </section>
+
+  <!-- STAGE 04: MEL-SPECTROGRAM -->
+  <section class="card stage-card" id="stage-4">
+    <div class="stage-head">
+      <div>
+        <span class="stage-kicker">Stage 04 • Acoustic Features</span>
+        <h3>80-Band Mel-Spectrogram</h3>
+      </div>
+      <div class="spec-tools">
+        <div class="mode-pills">
+          <button type="button" class="mode-pill active" data-cmap="aurora">Aurora</button>
+          <button type="button" class="mode-pill" data-cmap="magma">Magma</button>
+          <button type="button" class="mode-pill" data-cmap="cyber">Cyber</button>
+        </div>
+      </div>
+    </div>
+    <div class="spec-wrap">
+      <div class="spec-yaxis mono">
+        <span>8 kHz</span><span>4 kHz</span><span>1 kHz</span><span>0 Hz</span>
+      </div>
+      <div class="spec-canvas-box">
+        <canvas id="specCanvas" height="220"></canvas>
+        <div class="spec-tooltip mono hidden" id="specTooltip"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 05: VOCODER WAVEFORM & SCRUBBER -->
+  <section class="card stage-card" id="stage-5">
+    <div class="stage-head">
+      <div>
+        <span class="stage-kicker">Stage 05 • DSP Synthesis &amp; Scrubbing</span>
+        <h3>Vocoder Waveform &amp; Interactive Scrubber</h3>
+      </div>
+      <span class="mono stage-badge" id="nowPhonemeBadge">Now: —</span>
+    </div>
+    <div class="canvas-panel">
+      <div class="wave-head">
+        <span class="canvas-label">Click anywhere on waveform to seek • 16-bit PCM Mono (22,050 Hz)</span>
+        <span class="mono muted-tag" id="waveStats">0.00 s • 0 samples</span>
+      </div>
+      <canvas id="waveCanvas" height="150"></canvas>
+    </div>
+  </section>
+
+  <!-- EVOLUTION TIMELINE -->
+  <section class="card evolution-card">
+    <div class="stage-head">
+      <div>
+        <span class="stage-kicker">Architecture Context</span>
+        <h3>How Text-to-Speech Evolved</h3>
+      </div>
+    </div>
+    <div class="evo-grid">
+      <div class="evo-item">
+        <span class="mono evo-era">1980s–90s</span>
+        <h4>Formant Synthesis</h4>
+        <p>Source-filter glottal excitation + resonant vocal tract filters (Engine B).</p>
+      </div>
+      <div class="evo-item">
+        <span class="mono evo-era">1990s–2000s</span>
+        <h4>Concatenative</h4>
+        <p>Unit-selection stitching recorded diphone &amp; syllable segments.</p>
+      </div>
+      <div class="evo-item">
+        <span class="mono evo-era">2000s–2015</span>
+        <h4>Statistical Parametric</h4>
+        <p>HMM / DNN acoustic models predicting vocoder parameters smoothly.</p>
+      </div>
+      <div class="evo-item">
+        <span class="mono evo-era">2016–2020</span>
+        <h4>Neural Seq2Seq</h4>
+        <p>Tacotron 2 + WaveNet / HiFi-GAN generating near-human mel-to-audio.</p>
+      </div>
+      <div class="evo-item">
+        <span class="mono evo-era">2021–Now</span>
+        <h4>Zero-Shot &amp; Flow</h4>
+        <p>Diffusion, VALL-E &amp; expressive real-time neural voice cloning.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- FOOTER -->
+<footer class="footer container">
+  <div>Built by <strong>Md Arman</strong> (URN: <code>e26b07f0776</code> • NST Pune) — AuraVox AI Studio (HTML5 Canvas, CSS3, Web Speech API &amp; Web Audio DSP)</div>
+  <div class="footer-links">
+    <a href="https://github.com/gvtd6485-creator/auravox-tts-ai" target="_blank" rel="noopener noreferrer">GitHub Source ↗</a>
+    <a href="https://portfolio-nu-taupe-7pjzzq1wqr.vercel.app" target="_blank" rel="noopener noreferrer">Portfolio ↗</a>
+  </div>
+</footer>
+
+<!-- HISTORY DRAWER -->
+<aside class="drawer hidden" id="historyDrawer" aria-label="Generation history">
+  <div class="drawer-head">
+    <h3>🕒 Session History</h3>
+    <div style="display:flex;gap:8px">
+      <button type="button" class="btn btn-ghost btn-sm" id="clearHistoryBtn">Clear</button>
+      <button type="button" class="icon-btn" id="closeHistoryBtn" aria-label="Close history">×</button>
+    </div>
+  </div>
+  <div class="drawer-body" id="historyList"></div>
+</aside>
+
+<!-- CUSTOM PRONUNCIATION LEXICON MODAL -->
+<div class="modal-backdrop hidden" id="dictModal" role="dialog" aria-modal="true" aria-label="Custom Pronunciation Lexicon">
+  <div class="modal-box">
+    <div class="drawer-head">
+      <h3>📘 Custom Pronunciation Dictionary</h3>
+      <button type="button" class="icon-btn" id="closeDictBtn" aria-label="Close dictionary">×</button>
+    </div>
+    <p class="modal-desc">Override how specific names, acronyms, or technical terms are normalized and pronounced (e.g. <code>NST</code> → <code>Newton School</code>).</p>
+    <div class="dict-form">
+      <input type="text" id="dictWordInput" class="text-input" placeholder="Word / Acronym (e.g. Groq)">
+      <input type="text" id="dictReplaceInput" class="text-input" placeholder="Spoken form (e.g. grock)">
+      <button type="button" class="btn btn-primary btn-sm" id="addDictBtn">Add Rule</button>
+    </div>
+    <div class="dict-list" id="dictList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Ready</div>
+
+<script src="tts-engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
